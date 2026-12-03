@@ -1,0 +1,213 @@
+# 🎬 API REST de Locação de Filmes
+
+## Integrantes do Grupo 05
+
+- **Christian Matheus Pereira Everton**
+- **Luís Felipe De Abreu Luz**
+- **Nayara Pimenta Nogueira**
+- **Rômulo Mendes Rodrigues**
+- **João Vitor Araújo Serra**
+
+---
+
+## Descrição do problema
+
+O projeto consiste no desenvolvimento de uma API REST para gerenciamento de filmes disponíveis para locação. A API permite cadastrar, consultar, atualizar e excluir filmes, além de realizar filtros por gênero e validar os dados enviados pelo usuário.
+
+A aplicação foi desenvolvida utilizando **Django** e **Django REST Framework (DRF)**.
+
+---
+
+## Como instalar e rodar
+
+### 1. Clonar o repositório
+
+```bash
+git clone <URL_DO_REPOSITORIO>
+```
+
+### 2. Entrar na pasta do projeto
+
+```bash
+cd <NOME_DO_PROJETO>
+```
+
+### 3. Criar o ambiente virtual
+
+```bash
+python -m venv venv
+```
+
+### 4. Ativar o ambiente virtual
+
+**Windows:**
+
+```bash
+venv\Scripts\activate
+```
+
+**Linux/macOS:**
+
+```bash
+source venv/bin/activate
+```
+
+### 5. Instalar as dependências
+
+```bash
+pip install -r requirements.txt
+```
+
+### 6. Executar as migrações
+
+```bash
+python manage.py makemigrations
+python manage.py migrate
+```
+
+### 7. Criar o superusuário
+
+```bash
+python manage.py createsuperuser
+```
+
+Preencha as informações solicitadas no terminal, como nome de usuário, e-mail e senha.
+
+### 8. Iniciar o servidor
+
+```bash
+python manage.py runserver
+```
+
+A API estará disponível em:
+
+```text
+http://127.0.0.1:8000/
+```
+
+---
+
+# Endpoints
+
+## Filmes
+
+| Verbo | Rota | Descrição | Status |
+|---|---|---|---|
+| `GET` | `/api/filmes/` | Lista todos os filmes cadastrados | `200 OK` |
+| `GET` | `/api/filmes/{id}/` | Consulta um filme pelo ID | `200 OK` / `404 Not Found` |
+| `POST` | `/api/filmes/` | Cadastra um novo filme | `201 Created` / `400 Bad Request` |
+| `PUT` | `/api/filmes/{id}/` | Atualiza um filme existente | `200 OK` / `400 Bad Request` / `404 Not Found` |
+| `PATCH` | `/api/filmes/{id}/` | Atualiza parcialmente um filme | `200 OK` / `400 Bad Request` / `404 Not Found` |
+| `DELETE` | `/api/filmes/{id}/` | Exclui um filme | `204 No Content` / `404 Not Found` |
+
+### Exemplos de requisições e respostas
+
+Os exemplos abaixo correspondem aos testes realizados utilizando o **Postman**.
+
+---
+
+#### GET — Listar filmes
+
+Listando os filmes cadastrados.
+
+![GET - Listar filmes](./imagens/get_filmes.png)
+
+---
+
+#### GET — Consultar filme por ID
+
+Consultando o filme Interestelar pelo seu "id" `1`.
+
+![GET - Filme por ID](./imagens/get_filme_id.png)
+
+---
+
+#### POST — Cadastrar filme
+
+Adicionando o filme Avatar.
+
+![POST - Cadastrar filme](./imagens/post_filme.png)
+
+---
+
+#### PUT — Atualizar filme
+
+Atualizando o valor do filme Avatar de `12,00` para `15,00`.
+
+![PUT - Atualizar filme](./imagens/put_filme.png)
+
+---
+
+#### PATCH — Atualização parcial
+
+Atualizando o campo "diponível" do filme Avatar de `false` para `true`.
+
+![PATCH - Atualizar parcialmente](./imagens/patch_filme.png)
+
+---
+
+#### DELETE — Excluir filme
+
+Excluindo o filme Avatar pelo seu ``"id"``.
+
+![DELETE - Excluir filme](./imagens/delete_filme.png)
+
+---
+
+## Filtro por gênero
+
+Filtrando os filmes utilizando o parâmetro `genero`:
+
+![filtro-genero](./imagens/filtro_genero.png)
+
+---
+
+## Filtro por disponibilidade
+
+Filtrando os filmes utilizando o parâmetro `disponivel`:
+
+![filtro-disponivel](./imagens/filtro_disponivel.png)
+
+## Locação de filmes
+
+| Verbo | Rota | Descrição | Status |
+|---|---|---|---|
+| `POST` | `/api/filmes/{id}/alugar/` | Realiza a locação de um filme disponível | `200 OK` / `404 Not Found` / `400 Bad Request` |
+
+A ação de locação verifica se o filme existe e se está disponível para aluguel. Após uma locação realizada com sucesso, o filme passa a ficar indisponível.
+
+- Alugando filme com sucesso:
+
+![Alugar-filme](./imagens/alugar_filme.png)
+
+- Erro ao tentar alugar filme indisponível:
+
+![Erro-Alugar-filme](./imagens/erro_alugar.png)
+
+---
+
+
+# Tratamento de erros
+
+A API utiliza códigos HTTP para indicar o resultado das requisições:
+
+| Status | Significado | Exemplo |
+|---|---|---|
+| `200 OK` | Requisição realizada com sucesso | Consulta ou atualização |
+| `201 Created` | Recurso criado com sucesso | Cadastro de filme |
+| `204 No Content` | Recurso excluído com sucesso | Exclusão de filme |
+| `400 Bad Request` | Dados enviados são inválidos | Duração ou valor da diária menor ou igual a zero |
+| `404 Not Found` | Recurso não encontrado | ID de filme inexistente |
+| `405 Method Not Allowed` | Método HTTP não permitido | Utilização de verbo não suportado pela rota |
+
+### Exemplo de erro — `400 Bad Request`
+
+Os campos ``"duração"`` e ``"valor_diaria"`` precisam ser positivos, caso contrário, resulta em erro.
+
+![Validações](./imagens/validacoes_valor_duracao.png)
+
+---
+
+## Desenvolvimento
+
+Projeto desenvolvido como atividade prática de desenvolvimento de **APIs REST com Django REST Framework**, da Trilha de Back-end, do Programa Trilhas Inova Maranhão, aplicando conceitos de CRUD, serialização, validação de dados, filtros e utilização de métodos HTTP.
