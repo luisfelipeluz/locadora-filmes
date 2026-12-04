@@ -112,6 +112,28 @@ Os exemplos abaixo correspondem aos testes realizados utilizando o **Postman**.
 
 Listando os filmes cadastrados.
 
+```http
+GET /api/filmes/
+```
+
+Resposta `200 OK`:
+
+```json
+[
+  {
+    "id": 1,
+    "titulo": "Interestelar",
+    "diretor": "Christopher Nolan",
+    "genero": "Ficção científica",
+    "duracao_min": 169,
+    "classificacao": "12",
+    "disponivel": true,
+    "valor_diaria": "10.00",
+    "data_cadastro": "2026-12-02T14:05:31.482915-03:00"
+  }
+]
+```
+
 ![GET - Listar filmes](./imagens/get_filmes.png)
 
 ---
@@ -119,6 +141,26 @@ Listando os filmes cadastrados.
 #### GET — Consultar filme por ID
 
 Consultando o filme Interestelar pelo seu "id" `1`.
+
+```http
+GET /api/filmes/1/
+```
+
+Resposta `200 OK`:
+
+```json
+{
+  "id": 1,
+  "titulo": "Interestelar",
+  "diretor": "Christopher Nolan",
+  "genero": "Ficção científica",
+  "duracao_min": 169,
+  "classificacao": "12",
+  "disponivel": true,
+  "valor_diaria": "10.00",
+  "data_cadastro": "2026-12-02T14:05:31.482915-03:00"
+}
+```
 
 ![GET - Filme por ID](./imagens/get_filme_id.png)
 
@@ -128,6 +170,38 @@ Consultando o filme Interestelar pelo seu "id" `1`.
 
 Adicionando o filme Avatar.
 
+```http
+POST /api/filmes/
+```
+
+```json
+{
+  "titulo": "Avatar",
+  "diretor": "James Cameron",
+  "genero": "Ficção científica",
+  "duracao_min": 162,
+  "classificacao": "12",
+  "disponivel": true,
+  "valor_diaria": 12.00
+}
+```
+
+Resposta `201 Created`:
+
+```json
+{
+  "id": 7,
+  "titulo": "Avatar",
+  "diretor": "James Cameron",
+  "genero": "Ficção científica",
+  "duracao_min": 162,
+  "classificacao": "12",
+  "disponivel": true,
+  "valor_diaria": "12.00",
+  "data_cadastro": "2026-12-02T16:40:12.103377-03:00"
+}
+```
+
 ![POST - Cadastrar filme](./imagens/post_filme.png)
 
 ---
@@ -135,6 +209,40 @@ Adicionando o filme Avatar.
 #### PUT — Atualizar filme
 
 Atualizando o valor do filme Avatar de `12,00` para `15,00`.
+
+No `PUT` todos os campos obrigatórios precisam ser enviados.
+
+```http
+PUT /api/filmes/7/
+```
+
+```json
+{
+  "titulo": "Avatar",
+  "diretor": "James Cameron",
+  "genero": "Ficção científica",
+  "duracao_min": 162,
+  "classificacao": "12",
+  "disponivel": true,
+  "valor_diaria": 15.00
+}
+```
+
+Resposta `200 OK`:
+
+```json
+{
+  "id": 7,
+  "titulo": "Avatar",
+  "diretor": "James Cameron",
+  "genero": "Ficção científica",
+  "duracao_min": 162,
+  "classificacao": "12",
+  "disponivel": true,
+  "valor_diaria": "15.00",
+  "data_cadastro": "2026-12-02T16:40:12.103377-03:00"
+}
+```
 
 ![PUT - Atualizar filme](./imagens/put_filme.png)
 
@@ -144,6 +252,34 @@ Atualizando o valor do filme Avatar de `12,00` para `15,00`.
 
 Atualizando o campo "disponivel" do filme Avatar de `false` para `true`.
 
+No `PATCH` basta enviar o campo que vai mudar.
+
+```http
+PATCH /api/filmes/7/
+```
+
+```json
+{
+  "disponivel": true
+}
+```
+
+Resposta `200 OK`:
+
+```json
+{
+  "id": 7,
+  "titulo": "Avatar",
+  "diretor": "James Cameron",
+  "genero": "Ficção científica",
+  "duracao_min": 162,
+  "classificacao": "12",
+  "disponivel": true,
+  "valor_diaria": "15.00",
+  "data_cadastro": "2026-12-02T16:40:12.103377-03:00"
+}
+```
+
 ![PATCH - Atualizar parcialmente](./imagens/patch_filme.png)
 
 ---
@@ -151,6 +287,12 @@ Atualizando o campo "disponivel" do filme Avatar de `false` para `true`.
 #### DELETE — Excluir filme
 
 Excluindo o filme Avatar pelo seu ``"id"``.
+
+```http
+DELETE /api/filmes/7/
+```
+
+Resposta `204 No Content`, sem corpo.
 
 ![DELETE - Excluir filme](./imagens/delete_filme.png)
 
