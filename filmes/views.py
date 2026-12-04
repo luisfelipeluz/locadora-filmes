@@ -1,5 +1,5 @@
 from rest_framework import viewsets, status
-from rest_framework.decorators import action
+from rest_framework.decorators import action, api_view
 from rest_framework.response import Response
 
 from .models import Filme
@@ -43,3 +43,16 @@ class FilmeViewSet(viewsets.ModelViewSet):
             {'mensagem': 'Filme alugado com sucesso.'},
             status=status.HTTP_200_OK
         )
+
+
+# rota auxiliar com os totais da locadora
+@api_view(['GET'])
+def resumo(request):
+    total = Filme.objects.count()
+    disponiveis = Filme.objects.filter(disponivel=True).count()
+
+    return Response({
+        'total': total,
+        'disponiveis': disponiveis,
+        'alugados': total - disponiveis,
+    })
