@@ -24,6 +24,7 @@ class Filme(models.Model):
         decimal_places=2,
         validators=[MinValueValidator(Decimal('0.01'))],
     )
+    data_cadastro = models.DateTimeField(auto_now_add=True)
 
     class Meta:
         ordering = ["id"]
