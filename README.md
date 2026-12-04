@@ -1,5 +1,7 @@
 # 🎬 API REST de Locação de Filmes
 
+**Tema 05: Locadora de Filmes**
+
 ## Integrantes do Grupo 05
 
 - **Christian Matheus Pereira Everton**
@@ -23,13 +25,13 @@ A aplicação foi desenvolvida utilizando **Django** e **Django REST Framework (
 ### 1. Clonar o repositório
 
 ```bash
-git clone <URL_DO_REPOSITORIO>
+git clone https://github.com/luisfelipeluz/locadora-filmes.git
 ```
 
 ### 2. Entrar na pasta do projeto
 
 ```bash
-cd <NOME_DO_PROJETO>
+cd locadora-filmes
 ```
 
 ### 3. Criar o ambiente virtual
@@ -87,6 +89,22 @@ http://127.0.0.1:8000/
 
 ---
 
+# Campos do filme
+
+| Campo | Tipo | Observação |
+|---|---|---|
+| `id` | inteiro | gerado automaticamente |
+| `titulo` | texto | obrigatório |
+| `diretor` | texto | obrigatório |
+| `genero` | texto | obrigatório |
+| `duracao_min` | inteiro | deve ser maior que zero |
+| `classificacao` | texto | `livre`, `12`, `14`, `16` ou `18` |
+| `disponivel` | booleano | começa como `true` |
+| `valor_diaria` | decimal | deve ser maior que zero |
+| `data_cadastro` | data e hora | preenchida automaticamente |
+
+---
+
 # Endpoints
 
 ## Filmes
@@ -99,6 +117,7 @@ http://127.0.0.1:8000/
 | `PUT` | `/api/filmes/{id}/` | Atualiza um filme existente | `200 OK` / `400 Bad Request` / `404 Not Found` |
 | `PATCH` | `/api/filmes/{id}/` | Atualiza parcialmente um filme | `200 OK` / `400 Bad Request` / `404 Not Found` |
 | `DELETE` | `/api/filmes/{id}/` | Exclui um filme | `204 No Content` / `404 Not Found` |
+| `GET` | `/api/filmes/resumo/` | Mostra os totais de filmes | `200 OK` |
 
 ### Exemplos de requisições e respostas
 
@@ -110,6 +129,28 @@ Os exemplos abaixo correspondem aos testes realizados utilizando o **Postman**.
 
 Listando os filmes cadastrados.
 
+```http
+GET /api/filmes/
+```
+
+Resposta `200 OK`:
+
+```json
+[
+  {
+    "id": 1,
+    "titulo": "Interestelar",
+    "diretor": "Christopher Nolan",
+    "genero": "Ficção científica",
+    "duracao_min": 169,
+    "classificacao": "12",
+    "disponivel": true,
+    "valor_diaria": "10.00",
+    "data_cadastro": "2026-12-02T14:05:31.482915-03:00"
+  }
+]
+```
+
 ![GET - Listar filmes](./imagens/get_filmes.png)
 
 ---
@@ -117,6 +158,26 @@ Listando os filmes cadastrados.
 #### GET — Consultar filme por ID
 
 Consultando o filme Interestelar pelo seu "id" `1`.
+
+```http
+GET /api/filmes/1/
+```
+
+Resposta `200 OK`:
+
+```json
+{
+  "id": 1,
+  "titulo": "Interestelar",
+  "diretor": "Christopher Nolan",
+  "genero": "Ficção científica",
+  "duracao_min": 169,
+  "classificacao": "12",
+  "disponivel": true,
+  "valor_diaria": "10.00",
+  "data_cadastro": "2026-12-02T14:05:31.482915-03:00"
+}
+```
 
 ![GET - Filme por ID](./imagens/get_filme_id.png)
 
@@ -126,6 +187,38 @@ Consultando o filme Interestelar pelo seu "id" `1`.
 
 Adicionando o filme Avatar.
 
+```http
+POST /api/filmes/
+```
+
+```json
+{
+  "titulo": "Avatar",
+  "diretor": "James Cameron",
+  "genero": "Ficção científica",
+  "duracao_min": 162,
+  "classificacao": "12",
+  "disponivel": true,
+  "valor_diaria": 12.00
+}
+```
+
+Resposta `201 Created`:
+
+```json
+{
+  "id": 7,
+  "titulo": "Avatar",
+  "diretor": "James Cameron",
+  "genero": "Ficção científica",
+  "duracao_min": 162,
+  "classificacao": "12",
+  "disponivel": true,
+  "valor_diaria": "12.00",
+  "data_cadastro": "2026-12-02T16:40:12.103377-03:00"
+}
+```
+
 ![POST - Cadastrar filme](./imagens/post_filme.png)
 
 ---
@@ -134,13 +227,75 @@ Adicionando o filme Avatar.
 
 Atualizando o valor do filme Avatar de `12,00` para `15,00`.
 
+No `PUT` todos os campos obrigatórios precisam ser enviados.
+
+```http
+PUT /api/filmes/7/
+```
+
+```json
+{
+  "titulo": "Avatar",
+  "diretor": "James Cameron",
+  "genero": "Ficção científica",
+  "duracao_min": 162,
+  "classificacao": "12",
+  "disponivel": true,
+  "valor_diaria": 15.00
+}
+```
+
+Resposta `200 OK`:
+
+```json
+{
+  "id": 7,
+  "titulo": "Avatar",
+  "diretor": "James Cameron",
+  "genero": "Ficção científica",
+  "duracao_min": 162,
+  "classificacao": "12",
+  "disponivel": true,
+  "valor_diaria": "15.00",
+  "data_cadastro": "2026-12-02T16:40:12.103377-03:00"
+}
+```
+
 ![PUT - Atualizar filme](./imagens/put_filme.png)
 
 ---
 
 #### PATCH — Atualização parcial
 
-Atualizando o campo "diponível" do filme Avatar de `false` para `true`.
+Atualizando o campo "disponivel" do filme Avatar de `false` para `true`.
+
+No `PATCH` basta enviar o campo que vai mudar.
+
+```http
+PATCH /api/filmes/7/
+```
+
+```json
+{
+  "disponivel": true
+}
+```
+
+Resposta `200 OK`:
+
+```json
+{
+  "id": 7,
+  "titulo": "Avatar",
+  "diretor": "James Cameron",
+  "genero": "Ficção científica",
+  "duracao_min": 162,
+  "classificacao": "12",
+  "disponivel": true,
+  "valor_diaria": "15.00",
+  "data_cadastro": "2026-12-02T16:40:12.103377-03:00"
+}
+```
 
 ![PATCH - Atualizar parcialmente](./imagens/patch_filme.png)
 
@@ -150,6 +305,12 @@ Atualizando o campo "diponível" do filme Avatar de `false` para `true`.
 
 Excluindo o filme Avatar pelo seu ``"id"``.
 
+```http
+DELETE /api/filmes/7/
+```
+
+Resposta `204 No Content`, sem corpo.
+
 ![DELETE - Excluir filme](./imagens/delete_filme.png)
 
 ---
@@ -158,21 +319,51 @@ Excluindo o filme Avatar pelo seu ``"id"``.
 
 Filtrando os filmes utilizando o parâmetro `genero`:
 
+```http
+GET /api/filmes/?genero=Aventura
+```
+
 ![filtro-genero](./imagens/filtro_genero.png)
 
 ---
 
 ## Filtro por disponibilidade
 
-Filtrando os filmes utilizando o parâmetro `disponivel`:
+Filtrando os filmes utilizando o parâmetro `disponivel` (`true` ou `false`):
+
+```http
+GET /api/filmes/?disponivel=true
+```
 
 ![filtro-disponivel](./imagens/filtro_disponivel.png)
+
+---
+
+## Resumo
+
+Rota auxiliar que mostra quantos filmes existem, quantos estão disponíveis e quantos estão alugados.
+
+```http
+GET /api/filmes/resumo/
+```
+
+Resposta `200 OK`:
+
+```json
+{
+  "total": 7,
+  "disponiveis": 5,
+  "alugados": 2
+}
+```
+
+---
 
 ## Locação de filmes
 
 | Verbo | Rota | Descrição | Status |
 |---|---|---|---|
-| `POST` | `/api/filmes/{id}/alugar/` | Realiza a locação de um filme disponível | `200 OK` / `404 Not Found` / `400 Bad Request` |
+| `POST` | `/api/filmes/{id}/alugar/` | Realiza a locação de um filme disponível | `200 OK` / `404 Not Found` / `409 Conflict` |
 
 A ação de locação verifica se o filme existe e se está disponível para aluguel. Após uma locação realizada com sucesso, o filme passa a ficar indisponível.
 
@@ -180,7 +371,7 @@ A ação de locação verifica se o filme existe e se está disponível para alu
 
 ![Alugar-filme](./imagens/alugar_filme.png)
 
-- Erro ao tentar alugar filme indisponível:
+- Erro ao tentar alugar filme indisponível (`409 Conflict`):
 
 ![Erro-Alugar-filme](./imagens/erro_alugar.png)
 
@@ -198,11 +389,19 @@ A API utiliza códigos HTTP para indicar o resultado das requisições:
 | `204 No Content` | Recurso excluído com sucesso | Exclusão de filme |
 | `400 Bad Request` | Dados enviados são inválidos | Duração ou valor da diária menor ou igual a zero |
 | `404 Not Found` | Recurso não encontrado | ID de filme inexistente |
+| `409 Conflict` | Regra de negócio violada | Alugar um filme que já está alugado |
 | `405 Method Not Allowed` | Método HTTP não permitido | Utilização de verbo não suportado pela rota |
 
 ### Exemplo de erro — `400 Bad Request`
 
-Os campos ``"duração"`` e ``"valor_diaria"`` precisam ser positivos, caso contrário, resulta em erro.
+Os campos ``"duracao_min"`` e ``"valor_diaria"`` precisam ser positivos, caso contrário, resulta em erro.
+
+```json
+{
+  "duracao_min": ["A duração deve ser maior que zero."],
+  "valor_diaria": ["O valor da diária deve ser maior que zero."]
+}
+```
 
 ![Validações](./imagens/validacoes_valor_duracao.png)
 
