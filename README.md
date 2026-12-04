@@ -89,6 +89,22 @@ http://127.0.0.1:8000/
 
 ---
 
+# Campos do filme
+
+| Campo | Tipo | Observação |
+|---|---|---|
+| `id` | inteiro | gerado automaticamente |
+| `titulo` | texto | obrigatório |
+| `diretor` | texto | obrigatório |
+| `genero` | texto | obrigatório |
+| `duracao_min` | inteiro | deve ser maior que zero |
+| `classificacao` | texto | `livre`, `12`, `14`, `16` ou `18` |
+| `disponivel` | booleano | começa como `true` |
+| `valor_diaria` | decimal | deve ser maior que zero |
+| `data_cadastro` | data e hora | preenchida automaticamente |
+
+---
+
 # Endpoints
 
 ## Filmes
@@ -101,6 +117,7 @@ http://127.0.0.1:8000/
 | `PUT` | `/api/filmes/{id}/` | Atualiza um filme existente | `200 OK` / `400 Bad Request` / `404 Not Found` |
 | `PATCH` | `/api/filmes/{id}/` | Atualiza parcialmente um filme | `200 OK` / `400 Bad Request` / `404 Not Found` |
 | `DELETE` | `/api/filmes/{id}/` | Exclui um filme | `204 No Content` / `404 Not Found` |
+| `GET` | `/api/filmes/resumo/` | Mostra os totais de filmes | `200 OK` |
 
 ### Exemplos de requisições e respostas
 
@@ -302,15 +319,45 @@ Resposta `204 No Content`, sem corpo.
 
 Filtrando os filmes utilizando o parâmetro `genero`:
 
+```http
+GET /api/filmes/?genero=Aventura
+```
+
 ![filtro-genero](./imagens/filtro_genero.png)
 
 ---
 
 ## Filtro por disponibilidade
 
-Filtrando os filmes utilizando o parâmetro `disponivel`:
+Filtrando os filmes utilizando o parâmetro `disponivel` (`true` ou `false`):
+
+```http
+GET /api/filmes/?disponivel=true
+```
 
 ![filtro-disponivel](./imagens/filtro_disponivel.png)
+
+---
+
+## Resumo
+
+Rota auxiliar que mostra quantos filmes existem, quantos estão disponíveis e quantos estão alugados.
+
+```http
+GET /api/filmes/resumo/
+```
+
+Resposta `200 OK`:
+
+```json
+{
+  "total": 7,
+  "disponiveis": 5,
+  "alugados": 2
+}
+```
+
+---
 
 ## Locação de filmes
 
@@ -348,6 +395,13 @@ A API utiliza códigos HTTP para indicar o resultado das requisições:
 ### Exemplo de erro — `400 Bad Request`
 
 Os campos ``"duracao_min"`` e ``"valor_diaria"`` precisam ser positivos, caso contrário, resulta em erro.
+
+```json
+{
+  "duracao_min": ["A duração deve ser maior que zero."],
+  "valor_diaria": ["O valor da diária deve ser maior que zero."]
+}
+```
 
 ![Validações](./imagens/validacoes_valor_duracao.png)
 
