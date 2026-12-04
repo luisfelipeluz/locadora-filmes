@@ -21,7 +21,7 @@ class FilmeViewSet(viewsets.ModelViewSet):
             queryset = queryset.filter(genero=genero)
 
         if disponivel:
-            queryset = queryset.filter(disponivel=disponivel)
+            queryset = queryset.filter(disponivel=disponivel.lower() == 'true')
 
         return queryset
 
