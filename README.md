@@ -1,5 +1,7 @@
 # 🎬 API REST de Locação de Filmes
 
+**Tema 05: Locadora de Filmes**
+
 ## Integrantes do Grupo 05
 
 - **Christian Matheus Pereira Everton**
@@ -23,13 +25,13 @@ A aplicação foi desenvolvida utilizando **Django** e **Django REST Framework (
 ### 1. Clonar o repositório
 
 ```bash
-git clone <URL_DO_REPOSITORIO>
+git clone https://github.com/luisfelipeluz/locadora-filmes.git
 ```
 
 ### 2. Entrar na pasta do projeto
 
 ```bash
-cd <NOME_DO_PROJETO>
+cd locadora-filmes
 ```
 
 ### 3. Criar o ambiente virtual
@@ -140,7 +142,7 @@ Atualizando o valor do filme Avatar de `12,00` para `15,00`.
 
 #### PATCH — Atualização parcial
 
-Atualizando o campo "diponível" do filme Avatar de `false` para `true`.
+Atualizando o campo "disponivel" do filme Avatar de `false` para `true`.
 
 ![PATCH - Atualizar parcialmente](./imagens/patch_filme.png)
 
@@ -172,7 +174,7 @@ Filtrando os filmes utilizando o parâmetro `disponivel`:
 
 | Verbo | Rota | Descrição | Status |
 |---|---|---|---|
-| `POST` | `/api/filmes/{id}/alugar/` | Realiza a locação de um filme disponível | `200 OK` / `404 Not Found` / `400 Bad Request` |
+| `POST` | `/api/filmes/{id}/alugar/` | Realiza a locação de um filme disponível | `200 OK` / `404 Not Found` / `409 Conflict` |
 
 A ação de locação verifica se o filme existe e se está disponível para aluguel. Após uma locação realizada com sucesso, o filme passa a ficar indisponível.
 
@@ -180,7 +182,7 @@ A ação de locação verifica se o filme existe e se está disponível para alu
 
 ![Alugar-filme](./imagens/alugar_filme.png)
 
-- Erro ao tentar alugar filme indisponível:
+- Erro ao tentar alugar filme indisponível (`409 Conflict`):
 
 ![Erro-Alugar-filme](./imagens/erro_alugar.png)
 
@@ -198,11 +200,12 @@ A API utiliza códigos HTTP para indicar o resultado das requisições:
 | `204 No Content` | Recurso excluído com sucesso | Exclusão de filme |
 | `400 Bad Request` | Dados enviados são inválidos | Duração ou valor da diária menor ou igual a zero |
 | `404 Not Found` | Recurso não encontrado | ID de filme inexistente |
+| `409 Conflict` | Regra de negócio violada | Alugar um filme que já está alugado |
 | `405 Method Not Allowed` | Método HTTP não permitido | Utilização de verbo não suportado pela rota |
 
 ### Exemplo de erro — `400 Bad Request`
 
-Os campos ``"duração"`` e ``"valor_diaria"`` precisam ser positivos, caso contrário, resulta em erro.
+Os campos ``"duracao_min"`` e ``"valor_diaria"`` precisam ser positivos, caso contrário, resulta em erro.
 
 ![Validações](./imagens/validacoes_valor_duracao.png)
 
