@@ -1,14 +1,22 @@
-# 🎬 API REST de Locação de Filmes
+#  API REST de Locação de Filmes
 
-**Tema 05: Locadora de Filmes**
+##  Integrantes do Grupo 05
 
-## Integrantes do Grupo 05
-
-- **Christian Matheus Pereira Everton**
-- **Luís Felipe De Abreu Luz**
-- **Nayara Pimenta Nogueira**
+- **Christian**
+- **Luís Felipe**
+- **Nayara**
 - **Rômulo Mendes Rodrigues**
-- **João Vitor Araújo Serra**
+- **João Vitor Araujo Serra**
+
+### Divisão da equipe na Entrega 2
+
+| Integrante | Papel | Responsabilidades |
+|---|---|---|
+| **Luís Felipe** | Líder / Integrador | `docker-compose.yml`, `.env.example`, configuração do MySQL no `settings.py`, `requirements.txt`, revisão e merge dos PRs, envio da entrega |
+| **Christian** | Modelagem | Models das 3 novas entidades, relacionamentos com `on_delete` e `related_name`, migrations, admin e diagrama ER |
+| **Rômulo** | API | Serializers, viewsets e rotas das 3 entidades, chave estrangeira e filtro pela relação em filmes, erro `409` ao apagar registro em uso |
+| **Vitor** | Qualidade | Testes das rotas da Entrega 1 e das novas, conferência dos status codes, `makemigrations --check` e teste em clone limpo |
+| **Nayara** | Documentação | README com passo a passo, diagrama ER, tabela das entidades, endpoints com exemplos de JSON e prints do DBeaver |
 
 ---
 
@@ -16,7 +24,74 @@
 
 O projeto consiste no desenvolvimento de uma API REST para gerenciamento de filmes disponíveis para locação. A API permite cadastrar, consultar, atualizar e excluir filmes, além de realizar filtros por gênero e validar os dados enviados pelo usuário.
 
-A aplicação foi desenvolvida utilizando **Django** e **Django REST Framework (DRF)**.
+A aplicação foi desenvolvida utilizando **Django** e **Django REST Framework (DRF)**, com banco de dados **MySQL 8.0** executando em **Docker**.
+
+### Entrega 2
+
+Além do cadastro de filmes, a API agora possui **3 novas entidades relacionadas**:
+
+- **Gênero**: classifica os filmes (um gênero possui vários filmes);
+- **Cliente**: pessoa que aluga filmes;
+- **Locação**: registra qual cliente alugou qual filme, por quantos dias, o valor total e a devolução.
+
+### Modelo de dados
+
+```mermaid
+erDiagram
+    GENERO  ||--o{ FILME   : "classifica"
+    CLIENTE ||--o{ LOCACAO : "realiza"
+    FILME   ||--o{ LOCACAO : "é alugado em"
+
+    GENERO {
+        int id PK
+        string nome UK
+        text descricao
+        bool ativo
+        datetime criado_em
+    }
+    FILME {
+        int id PK
+        string titulo
+        string diretor
+        int genero_id FK
+        int duracao_min
+        string classificacao
+        bool disponivel
+        decimal valor_diaria
+        datetime data_cadastro
+    }
+    CLIENTE {
+        int id PK
+        string nome
+        string cpf UK
+        string telefone
+        string email
+        datetime data_cadastro
+    }
+    LOCACAO {
+        int id PK
+        int filme_id FK
+        int cliente_id FK
+        datetime data_locacao
+        date data_prevista_devolucao
+        date data_devolucao
+        decimal valor_total
+        string status
+    }
+```
+
+> As chaves estrangeiras usam `PROTECT`: não é possível excluir um gênero, cliente ou filme que esteja vinculado a outros registros (a API responde `409 Conflict`).
+
+O diagrama também está disponível como imagem em [`docs/diagrama_er.png`](./docs/diagrama_er.png) (detalhes em [`docs/diagrama_er.md`](./docs/diagrama_er.md)).
+
+### Tabela das entidades
+
+| Entidade | Tabela no MySQL | Campos | Relacionamentos |
+|---|---|---|---|
+| **Gênero** | `filmes_genero` | `id`, `nome` (único), `descricao`, `ativo`, `criado_em` | 1 gênero → N filmes (`related_name="filmes"`) |
+| **Filme** | `filmes_filme` | `id`, `titulo`, `diretor`, `genero` (FK), `duracao_min`, `classificacao`, `disponivel`, `valor_diaria`, `data_cadastro` | N filmes → 1 gênero (`PROTECT`); 1 filme → N locações (`related_name="locacoes"`) |
+| **Cliente** | `clientes_cliente` | `id`, `nome`, `cpf` (único), `telefone`, `email`, `data_cadastro` | 1 cliente → N locações (`related_name="locacoes"`) |
+| **Locação** | `locacoes_locacao` | `id`, `cliente` (FK), `filme` (FK), `data_locacao`, `data_prevista_devolucao`, `data_devolucao`, `valor_total`, `status` | N locações → 1 cliente e 1 filme (ambos `PROTECT`) |
 
 ---
 

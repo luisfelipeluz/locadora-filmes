@@ -26,6 +26,7 @@ erDiagram
         string classificacao
         bool disponivel
         decimal valor_diaria
+        datetime data_cadastro
     }
     CLIENTE {
         int id PK
@@ -33,6 +34,7 @@ erDiagram
         string cpf UK
         string telefone
         string email
+        datetime data_cadastro
     }
     LOCACAO {
         int id PK
