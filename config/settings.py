@@ -83,6 +83,11 @@ DATABASES = {
     }
 }
 
+# transforma o ProtectedError (apagar registro em uso) em 409 no lugar de 500
+REST_FRAMEWORK = {
+    "EXCEPTION_HANDLER": "config.exceptions.custom_exception_handler",
+}
+
 # mantém o tipo de id já usado nas migrations
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
