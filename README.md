@@ -97,25 +97,55 @@ O diagrama também está disponível como imagem em [`docs/diagrama_er.png`](./d
 
 ## Como instalar e rodar
 
+### Pré-requisitos
+
+- [Python 3.10+](https://www.python.org/downloads/)
+- [Docker](https://docs.docker.com/get-docker/) com Docker Compose
+- Apenas no **Linux**, as bibliotecas de compilação do driver MySQL:
+
+```bash
+sudo apt install libmysqlclient-dev pkg-config build-essential python3-dev
+```
+
 ### 1. Clonar o repositório
 
 ```bash
-git clone https://github.com/luisfelipeluz/locadora-filmes.git
+git clone <URL_DO_REPOSITORIO>
 ```
 
 ### 2. Entrar na pasta do projeto
 
 ```bash
-cd locadora-filmes
+cd <NOME_DO_PROJETO>
 ```
 
-### 3. Criar o ambiente virtual
+### 3. Configurar as variáveis de ambiente
+
+```bash
+cp .env.example .env        # Linux/macOS
+copy .env.example .env      # Windows
+```
+
+Abra o `.env` e **troque as senhas** (`DB_PASSWORD` e `DB_ROOT_PASSWORD`). O mesmo
+arquivo é lido pelo Docker Compose e pelo Django, então os dois usam sempre os mesmos valores.
+
+> Se a porta `3306` já estiver ocupada na sua máquina, mude `DB_PORT` (por exemplo `DB_PORT=3309`).
+
+### 4. Subir o banco de dados MySQL 8.0 (Docker)
+
+```bash
+docker compose up -d
+```
+
+Aguarde o container ficar saudável (`docker compose ps` deve mostrar `healthy`).
+
+### 5. Criar o ambiente virtual
 
 ```bash
 python -m venv venv
 ```
 
-### 4. Ativar o ambiente virtual
+### 6. Ativar o ambiente virtual
 
 **Windows:**
 
@@ -129,20 +159,21 @@ venv\Scripts\activate
 source venv/bin/activate
 ```
 
-### 5. Instalar as dependências
+### 7. Instalar as dependências
 
 ```bash
 pip install -r requirements.txt
 ```
 
-### 6. Executar as migrações
+### 8. Executar as migrações
 
 ```bash
-python manage.py makemigrations
 python manage.py migrate
 ```
 
-### 7. Criar o superusuário
+> As migrações já estão versionadas no repositório; **não** é preciso rodar `makemigrations`.
+
+### 9. Criar o superusuário
 
 ```bash
 python manage.py createsuperuser
@@ -150,7 +181,7 @@ python manage.py createsuperuser
 
 Preencha as informações solicitadas no terminal, como nome de usuário, e-mail e senha.
 
-### 8. Iniciar o servidor
+### 10. Iniciar o servidor
 
 ```bash
 python manage.py runserver
@@ -159,8 +190,48 @@ python manage.py runserver
 A API estará disponível em:
 
 ```text
-http://127.0.0.1:8000/
+http://127.0.0.1:8000/api/
 ```
+
+### Executar os testes automatizados
+
+Com o banco do Docker rodando:
+
+```bash
+python manage.py test
+```
+
+### Conferindo o banco no DBeaver
+
+Com o container do MySQL rodando (`docker compose up -d`) e as migrações aplicadas, é possível visualizar as tabelas no [DBeaver](https://dbeaver.io/download/):
+
+1. **Database → New Database Connection → MySQL**;
+2. Preencha a conexão com os valores do `.env` (padrão):
+
+| Campo | Valor |
+|---|---|
+| Server Host | `DB_HOST` do `.env` (padrão `127.0.0.1`) |
+| Port | `DB_PORT` do `.env` (padrão `3306`) |
+| Database | `DB_NAME` do `.env` (padrão `locadora`) |
+| Username | `DB_USER` do `.env` (padrão `locadora`) |
+| Password | `DB_PASSWORD` do `.env` |
+
+3. Na aba **Driver properties**, defina `allowPublicKeyRetrieval` como `true` (necessário no MySQL 8 caso o DBeaver exiba o erro *Public Key Retrieval is not allowed*);
+4. Clique em **Test Connection** e depois em **Finish**;
+5. Abra `locadora → Tables`: devem aparecer `filmes_genero`, `filmes_filme`, `clientes_cliente`, `locacoes_locacao` e as tabelas internas do Django.
+
+<!--
+TODO (Nayara): tirar os prints no DBeaver, salvar em ./imagens/ e remover as marcas de comentário abaixo.
+
+![DBeaver - tabelas](./imagens/dbeaver_tabelas.png)
+![DBeaver - diagrama ER gerado pelo DBeaver](./imagens/dbeaver_diagrama_er.png)
+![DBeaver - dados da tabela de locações](./imagens/dbeaver_locacoes.png)
+-->
+
+### Observações
+
+- Usamos o **Django 5.2 LTS** porque o Django 6.x exige MySQL 8.4 ou superior, e o projeto utiliza o **MySQL 8.0**.
+- Para parar o banco: `docker compose down` (os dados são mantidos). Para apagar também os dados: `docker compose down -v`.
 
 ---
 
