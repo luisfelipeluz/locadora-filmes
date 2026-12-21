@@ -242,7 +242,8 @@ TODO (Nayara): tirar os prints no DBeaver, salvar em ./imagens/ e remover as mar
 | `id` | inteiro | gerado automaticamente |
 | `titulo` | texto | obrigatório |
 | `diretor` | texto | obrigatório |
-| `genero` | texto | obrigatório |
+| `genero` | inteiro (FK) | obrigatório: `id` de um gênero cadastrado |
+| `genero_nome` | texto | somente leitura: nome do gênero |
 | `duracao_min` | inteiro | deve ser maior que zero |
 | `classificacao` | texto | `livre`, `12`, `14`, `16` ou `18` |
 | `disponivel` | booleano | começa como `true` |
@@ -262,8 +263,23 @@ TODO (Nayara): tirar os prints no DBeaver, salvar em ./imagens/ e remover as mar
 | `POST` | `/api/filmes/` | Cadastra um novo filme | `201 Created` / `400 Bad Request` |
 | `PUT` | `/api/filmes/{id}/` | Atualiza um filme existente | `200 OK` / `400 Bad Request` / `404 Not Found` |
 | `PATCH` | `/api/filmes/{id}/` | Atualiza parcialmente um filme | `200 OK` / `400 Bad Request` / `404 Not Found` |
-| `DELETE` | `/api/filmes/{id}/` | Exclui um filme | `204 No Content` / `404 Not Found` |
-| `GET` | `/api/filmes/resumo/` | Mostra os totais de filmes | `200 OK` |
+| `DELETE` | `/api/filmes/{id}/` | Exclui um filme | `204 No Content` / `404 Not Found` / `409 Conflict` |
+
+> ⚠️ **Mudança na Entrega 2:** o campo `genero` do filme agora é o **`id` de um gênero cadastrado** (antes era texto livre). A resposta traz também `genero_nome`, somente leitura. Os filmes que já existiam foram migrados automaticamente para a nova tabela de gêneros.
+
+Exemplo de corpo para `POST /api/filmes/`:
+
+```json
+{
+  "titulo": "Avatar",
+  "diretor": "James Cameron",
+  "genero": 1,
+  "duracao_min": 162,
+  "classificacao": "12",
+  "disponivel": true,
+  "valor_diaria": "12.00"
+}
+```
 
 ### Exemplos de requisições e respostas
 
@@ -275,28 +291,6 @@ Os exemplos abaixo correspondem aos testes realizados utilizando o **Postman**.
 
 Listando os filmes cadastrados.
 
-```http
-GET /api/filmes/
-```
-
-Resposta `200 OK`:
-
-```json
-[
-  {
-    "id": 1,
-    "titulo": "Interestelar",
-    "diretor": "Christopher Nolan",
-    "genero": "Ficção científica",
-    "duracao_min": 169,
-    "classificacao": "12",
-    "disponivel": true,
-    "valor_diaria": "10.00",
-    "data_cadastro": "2026-12-02T14:05:31.482915-03:00"
-  }
-]
-```
-
 ![GET - Listar filmes](./imagens/get_filmes.png)
 
 ---
@@ -304,26 +298,6 @@ Resposta `200 OK`:
 #### GET — Consultar filme por ID
 
 Consultando o filme Interestelar pelo seu "id" `1`.
-
-```http
-GET /api/filmes/1/
-```
-
-Resposta `200 OK`:
-
-```json
-{
-  "id": 1,
-  "titulo": "Interestelar",
-  "diretor": "Christopher Nolan",
-  "genero": "Ficção científica",
-  "duracao_min": 169,
-  "classificacao": "12",
-  "disponivel": true,
-  "valor_diaria": "10.00",
-  "data_cadastro": "2026-12-02T14:05:31.482915-03:00"
-}
-```
 
 ![GET - Filme por ID](./imagens/get_filme_id.png)
 
@@ -333,38 +307,6 @@ Resposta `200 OK`:
 
 Adicionando o filme Avatar.
 
-```http
-POST /api/filmes/
-```
-
-```json
-{
-  "titulo": "Avatar",
-  "diretor": "James Cameron",
-  "genero": "Ficção científica",
-  "duracao_min": 162,
-  "classificacao": "12",
-  "disponivel": true,
-  "valor_diaria": 12.00
-}
-```
-
-Resposta `201 Created`:
-
-```json
-{
-  "id": 7,
-  "titulo": "Avatar",
-  "diretor": "James Cameron",
-  "genero": "Ficção científica",
-  "duracao_min": 162,
-  "classificacao": "12",
-  "disponivel": true,
-  "valor_diaria": "12.00",
-  "data_cadastro": "2026-12-02T16:40:12.103377-03:00"
-}
-```
-
 ![POST - Cadastrar filme](./imagens/post_filme.png)
 
 ---
@@ -373,75 +315,13 @@ Resposta `201 Created`:
 
 Atualizando o valor do filme Avatar de `12,00` para `15,00`.
 
-No `PUT` todos os campos obrigatórios precisam ser enviados.
-
-```http
-PUT /api/filmes/7/
-```
-
-```json
-{
-  "titulo": "Avatar",
-  "diretor": "James Cameron",
-  "genero": "Ficção científica",
-  "duracao_min": 162,
-  "classificacao": "12",
-  "disponivel": true,
-  "valor_diaria": 15.00
-}
-```
-
-Resposta `200 OK`:
-
-```json
-{
-  "id": 7,
-  "titulo": "Avatar",
-  "diretor": "James Cameron",
-  "genero": "Ficção científica",
-  "duracao_min": 162,
-  "classificacao": "12",
-  "disponivel": true,
-  "valor_diaria": "15.00",
-  "data_cadastro": "2026-12-02T16:40:12.103377-03:00"
-}
-```
-
 ![PUT - Atualizar filme](./imagens/put_filme.png)
 
 ---
 
 #### PATCH — Atualização parcial
 
-Atualizando o campo "disponivel" do filme Avatar de `false` para `true`.
-
-No `PATCH` basta enviar o campo que vai mudar.
-
-```http
-PATCH /api/filmes/7/
-```
-
-```json
-{
-  "disponivel": true
-}
-```
-
-Resposta `200 OK`:
-
-```json
-{
-  "id": 7,
-  "titulo": "Avatar",
-  "diretor": "James Cameron",
-  "genero": "Ficção científica",
-  "duracao_min": 162,
-  "classificacao": "12",
-  "disponivel": true,
-  "valor_diaria": "15.00",
-  "data_cadastro": "2026-12-02T16:40:12.103377-03:00"
-}
-```
+Atualizando o campo "diponível" do filme Avatar de `false` para `true`.
 
 ![PATCH - Atualizar parcialmente](./imagens/patch_filme.png)
 
@@ -451,23 +331,17 @@ Resposta `200 OK`:
 
 Excluindo o filme Avatar pelo seu ``"id"``.
 
-```http
-DELETE /api/filmes/7/
-```
-
-Resposta `204 No Content`, sem corpo.
-
 ![DELETE - Excluir filme](./imagens/delete_filme.png)
 
 ---
 
-## Filtro por gênero
+##  Filtro por gênero
 
-Filtrando os filmes utilizando o parâmetro `genero`:
+Filtrando os filmes pelo gênero relacionado. O parâmetro `genero` aceita as duas formas:
 
-```http
-GET /api/filmes/?genero=Aventura
-```
+- pelo **id**: `/api/filmes/?genero=1` (também disponível como `/api/filmes/?genero_id=1`);
+- pelo **nome**, como na Entrega 1: `/api/filmes/?genero=Ação` (sem diferenciar maiúsculas de minúsculas).
+
 
 ![filtro-genero](./imagens/filtro_genero.png)
 
@@ -475,11 +349,7 @@ GET /api/filmes/?genero=Aventura
 
 ## Filtro por disponibilidade
 
-Filtrando os filmes utilizando o parâmetro `disponivel` (`true` ou `false`):
-
-```http
-GET /api/filmes/?disponivel=true
-```
+Filtrando os filmes utilizando o parâmetro `disponivel` (aceita `true`/`false` ou `1`/`0`; qualquer outro valor retorna `400 Bad Request`):
 
 ![filtro-disponivel](./imagens/filtro_disponivel.png)
 
@@ -487,7 +357,8 @@ GET /api/filmes/?disponivel=true
 
 ## Resumo
 
-Rota auxiliar que mostra quantos filmes existem, quantos estão disponíveis e quantos estão alugados.
+Rota auxiliar que mostra quantos filmes existem, quantos estão disponíveis, quantos
+estão alugados e quantos filmes cada gênero tem (consulta agregada com `annotate` e `Count`).
 
 ```http
 GET /api/filmes/resumo/
@@ -499,21 +370,127 @@ Resposta `200 OK`:
 {
   "total": 7,
   "disponiveis": 5,
-  "alugados": 2
+  "alugados": 2,
+  "por_genero": [
+    { "id": 1, "nome": "Ação", "total_filmes": 4 },
+    { "id": 2, "nome": "Ficção Científica", "total_filmes": 3 }
+  ]
 }
 ```
 
 ---
 
-## Locação de filmes
+## Gêneros
 
 | Verbo | Rota | Descrição | Status |
 |---|---|---|---|
-| `POST` | `/api/filmes/{id}/alugar/` | Realiza a locação de um filme disponível | `200 OK` / `404 Not Found` / `409 Conflict` |
+| `GET` | `/api/generos/` | Lista todos os gêneros | `200 OK` |
+| `GET` | `/api/generos/{id}/` | Consulta um gênero | `200 OK` / `404 Not Found` |
+| `POST` | `/api/generos/` | Cadastra um gênero | `201 Created` / `400 Bad Request` |
+| `PUT` | `/api/generos/{id}/` | Atualiza um gênero | `200 OK` / `400 Bad Request` / `404 Not Found` |
+| `PATCH` | `/api/generos/{id}/` | Atualiza parcialmente um gênero | `200 OK` / `400 Bad Request` / `404 Not Found` |
+| `DELETE` | `/api/generos/{id}/` | Exclui um gênero | `204 No Content` / `404 Not Found` / `409 Conflict` |
 
-A ação de locação verifica se o filme existe e se está disponível para aluguel. Após uma locação realizada com sucesso, o filme passa a ficar indisponível.
+Regras:
 
-- Alugando filme com sucesso:
+- `nome` (até 50 caracteres) é obrigatório e **único**, sem diferenciar maiúsculas de minúsculas; `descricao` é obrigatória;
+- `ativo` é opcional e vale `true` por padrão; `criado_em` é preenchido automaticamente;
+- não é possível cadastrar (ou mudar) um filme para um gênero **inativo** (`400 Bad Request`); filmes que já estavam nele podem continuar sendo editados;
+- um gênero que possui filmes **não pode ser excluído** (`409 Conflict`).
+
+```json
+{
+  "nome": "Ficção Científica",
+  "descricao": "Filmes sobre ciência e futuro",
+  "ativo": true
+}
+```
+
+---
+
+## Clientes
+
+| Verbo | Rota | Descrição | Status |
+|---|---|---|---|
+| `GET` | `/api/clientes/` | Lista todos os clientes | `200 OK` |
+| `GET` | `/api/clientes/{id}/` | Consulta um cliente | `200 OK` / `404 Not Found` |
+| `POST` | `/api/clientes/` | Cadastra um cliente | `201 Created` / `400 Bad Request` |
+| `PUT` | `/api/clientes/{id}/` | Atualiza um cliente | `200 OK` / `400 Bad Request` / `404 Not Found` |
+| `PATCH` | `/api/clientes/{id}/` | Atualiza parcialmente um cliente | `200 OK` / `400 Bad Request` / `404 Not Found` |
+| `DELETE` | `/api/clientes/{id}/` | Exclui um cliente | `204 No Content` / `404 Not Found` / `409 Conflict` |
+
+Regras:
+
+- todos os campos são obrigatórios: `nome` (até 120 caracteres), `cpf`, `telefone` (até 15 caracteres) e `email` (formato válido);
+- o `cpf` é **único** e deve ter exatamente **11 dígitos numéricos** (sem pontos ou traço);
+- `data_cadastro` é preenchido automaticamente (somente leitura);
+- um cliente que possui locações **não pode ser excluído** (`409 Conflict`).
+
+```json
+{
+  "nome": "Maria Silva",
+  "cpf": "12345678901",
+  "telefone": "98999990000",
+  "email": "maria@email.com"
+}
+```
+
+---
+
+## Locações
+
+| Verbo | Rota | Descrição | Status |
+|---|---|---|---|
+| `GET` | `/api/locacoes/` | Lista as locações (aceita filtros) | `200 OK` / `400 Bad Request` |
+| `GET` | `/api/locacoes/{id}/` | Consulta uma locação | `200 OK` / `404 Not Found` |
+| `POST` | `/api/locacoes/` | Aluga um filme para um cliente | `201 Created` / `400 Bad Request` / `409 Conflict` |
+| `POST` | `/api/locacoes/{id}/devolver/` | Registra a devolução do filme | `200 OK` / `404 Not Found` / `409 Conflict` |
+| `DELETE` | `/api/locacoes/{id}/` | Exclui uma locação **já devolvida** | `204 No Content` / `404 Not Found` / `409 Conflict` |
+| `POST` | `/api/filmes/{id}/alugar/` | Atalho: aluga o filme da rota (informar `cliente` e `data_prevista_devolucao`) | `201 Created` / `400 Bad Request` / `404 Not Found` / `409 Conflict` |
+
+Filtros da listagem: `?status=aberta`, `?status=devolvida` ou `?status=atrasada`, além de `?cliente={id}` e `?filme={id}` (podem ser combinados).
+
+**Criar uma locação** (campos obrigatórios; `data_prevista_devolucao` no formato `AAAA-MM-DD`):
+
+```json
+{
+  "cliente": 1,
+  "filme": 2,
+  "data_prevista_devolucao": "2026-12-22"
+}
+```
+
+Resposta `201 Created` (criada em 19/12/2026, diária de R$ 12,00):
+
+```json
+{
+  "id": 1,
+  "cliente": 1,
+  "cliente_nome": "Maria Silva",
+  "filme": 2,
+  "filme_titulo": "Avatar",
+  "data_locacao": "2026-12-19T10:30:00-03:00",
+  "data_prevista_devolucao": "2026-12-22",
+  "data_devolucao": null,
+  "valor_total": "36.00",
+  "status": "aberta"
+}
+```
+
+Regras de negócio:
+
+- `valor_total`, `data_locacao`, `data_devolucao` e `status` são calculados pela API (valores enviados no corpo são ignorados);
+- `valor_total` = `valor_diaria` do filme × dias entre hoje e `data_prevista_devolucao` (mínimo de 1 diária). O valor fica gravado e **não muda** se o preço do filme mudar depois;
+- `data_prevista_devolucao` não pode ser anterior a hoje nem estar a mais de 365 dias; o valor total também não pode ultrapassar o limite do campo (R$ 999.999,99);
+- `status`: nasce `aberta`; vira `atrasada` quando a data prevista passa sem devolução (atualizado automaticamente a cada requisição às locações); vira `devolvida` ao devolver;
+- ao alugar, o filme passa a `disponivel = false`; se já estiver alugado (inclusive por uma locação atrasada), a API responde `409 Conflict` com `{"erro": "Filme já está alugado."}` e nada é criado;
+- a criação da locação e a mudança de disponibilidade acontecem na mesma transação, com bloqueio do registro do filme, evitando que dois pedidos simultâneos aluguem o mesmo filme;
+- ao devolver, `data_devolucao` recebe a data de hoje, o `status` vira `devolvida` e o filme volta a ficar disponível; devolver duas vezes retorna `409 Conflict`;
+- só é possível excluir locações `devolvida`s; não existe `PUT`/`PATCH` em locações (`405 Method Not Allowed`), pois trocar cliente ou filme quebraria a disponibilidade. Para encerrar use `devolver`.
+
+> ⚠️ **Mudança na Entrega 2:** o atalho `POST /api/filmes/{id}/alugar/` agora exige `cliente` e `data_prevista_devolucao` no corpo, cria uma locação de verdade e responde `201 Created` (antes respondia `200 OK` e não recebia corpo).
+
+- Alugando filme com sucesso (Entrega 1, sem cliente):
 
 ![Alugar-filme](./imagens/alugar_filme.png)
 
@@ -524,7 +501,7 @@ A ação de locação verifica se o filme existe e se está disponível para alu
 ---
 
 
-# Tratamento de erros
+# ❌ Tratamento de erros
 
 A API utiliza códigos HTTP para indicar o resultado das requisições:
 
@@ -533,21 +510,14 @@ A API utiliza códigos HTTP para indicar o resultado das requisições:
 | `200 OK` | Requisição realizada com sucesso | Consulta ou atualização |
 | `201 Created` | Recurso criado com sucesso | Cadastro de filme |
 | `204 No Content` | Recurso excluído com sucesso | Exclusão de filme |
-| `400 Bad Request` | Dados enviados são inválidos | Duração ou valor da diária menor ou igual a zero |
+| `400 Bad Request` | Dados enviados são inválidos | Duração ou valor da diária menor ou igual a zero; CPF fora do padrão; filtro com valor inválido |
 | `404 Not Found` | Recurso não encontrado | ID de filme inexistente |
-| `409 Conflict` | Regra de negócio violada | Alugar um filme que já está alugado |
+| `409 Conflict` | Conflito com o estado atual dos dados | Alugar filme já alugado; excluir gênero/cliente/filme que possui vínculos |
 | `405 Method Not Allowed` | Método HTTP não permitido | Utilização de verbo não suportado pela rota |
 
 ### Exemplo de erro — `400 Bad Request`
 
-Os campos ``"duracao_min"`` e ``"valor_diaria"`` precisam ser positivos, caso contrário, resulta em erro.
-
-```json
-{
-  "duracao_min": ["A duração deve ser maior que zero."],
-  "valor_diaria": ["O valor da diária deve ser maior que zero."]
-}
-```
+Os campos ``"duração"`` e ``"valor_diaria"`` precisam ser positivos, caso contrário, resulta em erro.
 
 ![Validações](./imagens/validacoes_valor_duracao.png)
 
@@ -555,4 +525,4 @@ Os campos ``"duracao_min"`` e ``"valor_diaria"`` precisam ser positivos, caso co
 
 ## Desenvolvimento
 
-Projeto desenvolvido como atividade prática de desenvolvimento de **APIs REST com Django REST Framework**, da Trilha de Back-end, do Programa Trilhas Inova Maranhão, aplicando conceitos de CRUD, serialização, validação de dados, filtros e utilização de métodos HTTP.
+Projeto desenvolvido como atividade prática de desenvolvimento de **APIs REST com Django REST Framework**, da Trilha de Back-end, do Programa Trilhas Inova Maranhão, aplicando conceitos de CRUD, serialização, validação de dados, filtros e utilização de métodos HTTP. Na Entrega 2 foram acrescentados relacionamentos entre entidades (chaves estrangeiras), migração de dados, regras de negócio transacionais, testes automatizados e banco de dados MySQL em contêiner Docker.
