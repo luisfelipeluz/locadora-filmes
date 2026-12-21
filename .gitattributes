@@ -1,0 +1,2 @@
+# script roda no container Linux, precisa de final LF
+*.sh text eol=lf
