@@ -246,8 +246,8 @@ class FilmeAPITests(APITestCase):
 class MigracaoGeneroTests(TransactionTestCase):
     """Garante que os filmes cadastrados com gênero em texto (Entrega 1) não se perdem."""
 
-    migrar_de = [('filmes', '0003_alter_filme_options')]
-    migrar_para = [('filmes', '0006_filme_genero_obrigatorio')]
+    migrar_de = [('filmes', '0004_alter_filme_options_filme_data_cadastro_and_more')]
+    migrar_para = [('filmes', '0007_filme_genero_obrigatorio')]
 
     def tearDown(self):
         # devolve o banco para o estado mais recente para não afetar outros testes
