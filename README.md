@@ -220,13 +220,26 @@ Com o container do MySQL rodando (`docker compose up -d`) e as migrações aplic
 4. Clique em **Test Connection** e depois em **Finish**;
 5. Abra `locadora → Tables`: devem aparecer `filmes_genero`, `filmes_filme`, `clientes_cliente`, `locacoes_locacao` e as tabelas internas do Django.
 
-<!--
-TODO (Nayara): tirar os prints no DBeaver, salvar em ./imagens/ e remover as marcas de comentário abaixo.
+As tabelas das quatro entidades, junto das tabelas internas do Django:
 
 ![DBeaver - tabelas](./imagens/dbeaver_tabelas.png)
+
+O diagrama gerado pelo próprio DBeaver (**View Diagram**), a partir das chaves
+estrangeiras que existem no banco. As três ligações aparecem ali:
+`filmes_genero → filmes_filme`, `clientes_cliente → locacoes_locacao` e
+`filmes_filme → locacoes_locacao`:
+
 ![DBeaver - diagrama ER gerado pelo DBeaver](./imagens/dbeaver_diagrama_er.png)
+
+Os dados da tabela de locações, com as colunas `cliente_id` e `filme_id` marcadas
+como chave estrangeira, os três valores possíveis de `status` e o `data_devolucao`
+preenchido apenas nas locações já encerradas:
+
 ![DBeaver - dados da tabela de locações](./imagens/dbeaver_locacoes.png)
--->
+
+> Nos prints a porta aparece como `3309` porque a `3306` já estava ocupada na máquina
+> usada para a captura. É só o valor de `DB_PORT` no `.env`; o padrão do projeto segue
+> sendo a `3306`.
 
 ### Observações
 
